@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, sans-serif; 
+      margin: 0; padding: 15px; 
+      background: white; overflow: hidden;
+    }
+
+    .widget-card {
+      width: 630px; height: 430px; 
+      background: white; border-radius: 20px;
+      display: flex; flex-direction: column; gap: 25px;
+      box-sizing: border-box; padding: 25px;
+    }
+
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; }
+    
+    .section-title { font-weight: 800; font-size: 18px; color: #222; margin-bottom: 20px; text-align: center; }
+
+    /* СВЕТОФОР С ТЕЛОМ И ВЫРАВНИВАНИЕМ */
+    .traffic-section { flex: 1.2; }
+    .traffic-layout { display: flex; align-items: center; gap: 20px; height: 160px; }
+
+    .traffic-body {
+      width: 54px; height: 100%; 
+      background: #2a2a2a; border-radius: 15px; 
+      display: flex; flex-direction: column; 
+      justify-content: space-around; align-items: center;
+      padding: 10px 0; box-sizing: border-box;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .light {
+      width: 36px; height: 36px; border-radius: 50%; 
+      background: #3a3a3a; cursor: pointer; transition: 0.3s;
+    }
+    #red.active { background: #ff4d4d; box-shadow: 0 0 20px #ff4d4d; }
+    #yellow.active { background: #ffcc00; box-shadow: 0 0 20px #ffcc00; }
+    #green.active { background: #00d084; box-shadow: 0 0 20px #00d084; }
+
+    .labels-container {
+      display: flex; flex-direction: column; 
+      justify-content: space-around; height: 100%;
+      padding: 10px 0; box-sizing: border-box;
+    }
+    .label-text { font-size: 15px; font-weight: 600; color: #444; white-space: nowrap; }
+
+    /* СПИДОМЕТР */
+    .gauge-section { flex: 1; display: flex; flex-direction: column; align-items: center; }
+    .gauge-container { position: relative; width: 250px; height: 130px; cursor: pointer; }
+    .gauge-svg { width: 100%; height: 100%; }
+    .needle {
+      position: absolute; bottom: 15px; left: 50%;
+      width: 4px; height: 80px; background: #333;
+      border-radius: 2px; transform-origin: bottom center;
+      transform: rotate(-75deg); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 5;
+    }
+    .needle::after {
+      content: ''; position: absolute; bottom: -6px; left: -6px;
+      width: 16px; height: 16px; background: #333; border-radius: 50%;
+    }
+    .emoji { position: absolute; font-size: 22px; z-index: 2; }
+
+    /* КАРТОЧКИ ОБСУЖДЕНИЯ */
+    .discuss-section { text-align: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .q-card {
+      background: #f8f9fa; padding: 15px; border-radius: 15px;
+      font-size: 13px; font-weight: 700; color: #333; text-align: center;
+      border: 1px solid #eee; min-height: 50px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+  </style>
+</head>
+<body>
+
+<div class="widget-card">
+  
+  <div class="top-row">
+    <!-- Светофор -->
+    <div class="traffic-section">
+      <div class="section-title">Уровень понимания</div>
+      <div class="traffic-layout">
+        <!-- Черное тело светофора -->
+        <div class="traffic-body">
+          <div id="red" class="light" onclick="setL('red')"></div>
+          <div id="yellow" class="light" onclick="setL('yellow')"></div>
+          <div id="green" class="light" onclick="setL('green')"></div>
+        </div>
+        <!-- Надписи, выровненные по высоте -->
+        <div class="labels-container">
+          <div class="label-text">Я ничего не понял(а)</div>
+          <div class="label-text">Я не всё понял(а)</div>
+          <div class="label-text">Я всё понял(а)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Спидометр -->
+    <div class="gauge-section">
+      <div class="section-title">Впечатления от урока</div>
+      <div class="gauge-container" onclick="moveN(event)">
+        <svg class="gauge-svg" viewBox="0 0 200 110">
+          <path d="M25,100 A75,75 0 0,1 175,100" fill="none" stroke="#f2f2f2" stroke-width="12" stroke-linecap="round"/>
+          <path d="M25,100 A75,75 0 0,1 175,100" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#ff4d4d;" /><stop offset="50%" style="stop-color:#ffcc00;" /><stop offset="100%" style="stop-color:#00d084;" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="emoji" style="bottom:18px; left:-5px;">😡</span>
+        <span class="emoji" style="bottom:65px; left:15px;">😕</span>
+        <span class="emoji" style="top:10px; left:45px;">😴</span>
+        <span class="emoji" style="top:-15px; left:50%; transform:translateX(-50%);">😐</span>
+        <span class="emoji" style="top:10px; right:45px;">😊</span>
+        <span class="emoji" style="bottom:65px; right:15px;">😁</span>
+        <span class="emoji" style="bottom:18px; right:-5px;">🥳</span>
+        <div id="needle" class="needle"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Обсуждение -->
+  <div class="discuss-section">
+    <div class="section-title" style="margin-bottom: 15px;">Давай обсудим</div>
+    <div class="grid">
+      <div class="q-card">Что ты сегодня смог(ла)?</div>
+      <div class="q-card">Какую грамматику ты сегодня использовал(а)?</div>
+      <div class="q-card">Какие новые слова ты узнал(а)?</div>
+      <div class="q-card">Что тебе понравилось, а что нет?</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function setL(c) {
+    document.querySelectorAll('.light').forEach(l => l.classList.remove('active'));
+    document.getElementById(c).classList.add('active');
+  }
+  function moveN(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const p = Math.max(0, Math.min(1, x / r.width));
+    document.getElementById('needle').style.transform = `rotate(${(p * 160) - 80}deg)`;
+  }
+</script>
+
+</body>
+</html>
